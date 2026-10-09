@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SQL 自习计划</title>
+<style>
+:root{
+  --bg:#FFF9F2; --card:#ffffff; --ink:#3a322b; --muted:#8a7d6f;
+  --accent:#f97316; --accent-deep:#ea580c; --accent-soft:#fff1e6; --line:#f1e4d3;
+  --ok:#16a34a; --ok-soft:#e9f9ef; --bad:#dc2626; --bad-soft:#fdecec;
+  --code-bg:#2e2a3b; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.75}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 80px}
+.top{padding:26px 6px 8px}
+.top h1{margin:0;font-size:26px;letter-spacing:.5px}
+.top .sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+.pbar{height:10px;background:#f3e9d9;border-radius:99px;margin-top:14px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fbbf24,var(--accent));border-radius:99px;transition:width .4s}
+.pbar-t{font-size:13px;color:var(--muted);margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin:14px 0;box-shadow:0 2px 12px rgba(180,140,90,.08)}
+.card h3{margin:0 0 10px;font-size:17px}
+.kicker{display:inline-block;background:var(--accent-soft);color:var(--accent-deep);
+  font-size:13px;font-weight:700;border-radius:99px;padding:3px 12px;margin-bottom:8px}
+.lesson-title{font-size:21px;margin:2px 0 4px}
+.explain p{margin:.6em 0}
+.explain p:first-child{margin-top:0}.explain p:last-child{margin-bottom:0}
+.explain b{color:var(--accent-deep)}
+.code{background:var(--code-bg);color:#f5f0e8;border-radius:14px;padding:14px 15px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+  font-size:14px;line-height:1.7;overflow-x:auto;white-space:pre;margin:10px 0 4px}
+.c-kw{color:#ffb86c;font-weight:700}.c-str{color:#a9e5a4}.c-num{color:#8fd3ff}.c-com{color:#918a9e;font-style:italic}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0 2px}
+.btn{display:inline-block;border:none;cursor:pointer;border-radius:99px;font-size:15.5px;
+  font-weight:700;padding:13px 26px;background:var(--accent);color:#fff;min-height:48px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:var(--accent-deep);border:1.5px solid var(--accent)}
+.btn-row{display:flex;gap:10px;margin-top:16px}
+.btn-row .btn{flex:1;padding:12px 0;text-align:center}
+.opt{display:block;width:100%;text-align:left;background:#fffdf9;border:1.5px solid var(--line);
+  border-radius:12px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.6;cursor:pointer;color:var(--ink)}
+.opt .k{display:inline-block;min-width:22px;font-weight:800;color:var(--muted);margin-right:6px}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .k{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .k{color:var(--bad)}
+.opt.dim{opacity:.5}
+.why{font-size:14px;background:#fffaf1;border:1px dashed var(--line);border-radius:12px;
+  padding:10px 14px;margin:6px 0 2px;color:#6b5d4d}
+.why b{color:var(--ok)}
+.fill-in{width:120px;background:#45405c;border:1.5px solid #6f688c;color:#fff;border-radius:8px;
+  padding:5px 9px;font-family:inherit;font-size:14px;margin:0 2px}
+.fill-in.wrong{border-color:var(--bad);background:#5c2b2b}
+.fill-in.right{border-color:var(--ok);background:#234d33}
+.feedback{font-size:14.5px;margin-top:10px;border-radius:12px;padding:10px 14px}
+.feedback.good{background:var(--ok-soft);color:var(--ok)}
+.feedback.no{background:var(--bad-soft);color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:6px}
+.cell{aspect-ratio:.92;border-radius:14px;border:1.5px solid var(--line);background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:16px;cursor:pointer;color:var(--ink);padding:0}
+.cell small{font-size:11px;font-weight:600;color:var(--muted)}
+.cell.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.cell.done small{color:var(--ok)}
+.cell.cur{border-color:var(--accent);box-shadow:0 0 0 2.5px var(--accent-soft)}
+.back{background:none;border:none;color:var(--accent-deep);font-size:15px;font-weight:700;
+  cursor:pointer;padding:8px 0}
+.done-banner{background:var(--ok-soft);border:1.5px solid var(--ok);color:var(--ok);
+  border-radius:14px;padding:12px 16px;font-weight:700;margin:14px 0;text-align:center}
+.score-line{font-size:13.5px;color:var(--muted);margin-top:8px}
+.foot{text-align:center;color:var(--muted);font-size:12.5px;margin-top:34px}
+.foot button{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:12.5px;cursor:pointer}
+.big-continue{width:100%;margin:6px 0 4px}
+.sec-label{font-size:14px;font-weight:800;color:var(--muted);margin:22px 0 2px;letter-spacing:1px}
+table.sample{border-collapse:collapse;font-size:13.5px;margin:10px 0;width:100%}
+table.sample th,table.sample td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.sample th{background:var(--accent-soft);color:var(--accent-deep)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>SQL 自习计划</h1>
+    <div class="sub">公开版 · 进度保存在本浏览器</div>
+    <div class="pbar"><i id="pbar-fill"></i></div>
+    <div class="pbar-t" id="pbar-text"></div>
+  </div>
+  <div id="app"></div>
+  <div class="foot">
+    SQL 自习计划 · 公开版<br>
+    <button onclick="clearProgress()">清除本机学习进度</button>
+  </div>
+</div>
+<script>
+"use strict";
+var LS_KEY = "never-sql-progress";
+
+/* ---------- 语法高亮 ---------- */
+var KW = "SELECT|FROM|WHERE|ORDER\\s+BY|GROUP\\s+BY|HAVING|LIMIT|JOIN|INNER|LEFT|RIGHT|ON|AS|AND|OR|NOT|IN|BETWEEN|LIKE|COUNT|SUM|AVG|MAX|MIN|DISTINCT|ASC|DESC|CASE|WHEN|THEN|ELSE|END|UNION|IS|NULL|EXISTS";
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function hl(sql){
+  var s = esc(sql), stash = [];
+  function tag(m, cls){ stash.push('<span class="'+cls+'">'+m+'</span>'); return "\uE000"+String.fromCharCode(65+stash.length-1)+"\uE001"; }
+  s = s.replace(/(--[^\n]*)/g, function(m){ return tag(m, "c-com"); });
+  s = s.replace(/('[^']*')/g, function(m){ return tag(m, "c-str"); });
+  s = s.replace(new RegExp("\\b("+KW+")\\b","gi"), '<span class="c-kw">$1</span>');
+  s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="c-num">$1</span>');
+  s = s.replace(/\uE000([A-Z])\uE001/g, function(m,c){ return stash[c.charCodeAt(0)-65]; });
+  return s;
+}
+
+/* ---------- 进度 ---------- */
+function loadP(){
+  try{ var p = JSON.parse(localStorage.getItem(LS_KEY)); if(p && p.days) return p; }catch(e){}
+  return { v:1, last:0, days:{} };
+}
+function saveP(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(P)); }catch(e){} }
+var P = loadP();
+function DS(d){
+  d = String(d);
+  if(!P.days[d]) P.days[d] = { qa:[null,null,null], fill:[""], fillChecked:false, fillOk:false, done:false, best:0 };
+  return P.days[d];
+}
+function doneCount(){ var n=0; for(var i=1;i<=30;i++){ if(DS(i).done) n++; } return n; }
+function clearProgress(){
+  if(!confirm("确定要清除本浏览器的全部学习进度吗？")) return;
+  P = { v:1, last:0, days:{} }; saveP(); renderHome();
+}
+function updateBar(){
+  var n = doneCount();
+  document.getElementById("pbar-fill").style.width = (n/30*100) + "%";
+  document.getElementById("pbar-text").textContent = "已完成 " + n + " / 30 天";
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  updateBar();
+  var firstTodo = 1;
+  for(var i=1;i<=30;i++){ if(!DS(i).done){ firstTodo = i; break; } firstTodo = 30; }
+  var h = '';
+  if(P.last > 0){
+    h += '<button class="btn big-continue" onclick="go('+P.last+')">继续上次：第 ' + P.last + ' 天 →</button>';
+  } else {
+    h += '<button class="btn big-continue" onclick="go(1)">从第 1 天开始 →</button>';
+  }
+  h += '<div class="sec-label">30 天课程表</div><div class="grid">';
+  for(var d=1; d<=30; d++){
+    var st = DS(d), L = LESSONS[d-1];
+    var cls = "cell" + (st.done ? " done" : "") + ((P.last===d && !st.done) ? " cur" : "");
+    var mark = st.done ? "✅" : ("<small>Day "+d+"</small>");
+    h += '<button class="'+cls+'" onclick="go('+d+')">'+ (st.done ? "✅" : d) + (st.done ? "<small>已完成</small>" : "<small>"+esc(L.tag)+"</small>") +'</button>';
+  }
+  h += '</div>';
+  h += '<div class="card"><h3>📦 我们的两张表</h3><div class="explain">'
+     + '<p>整个 30 天都用这两张表，早就认识了才不会晕：</p>'
+     + '<table class="sample"><tr><th colspan="5">订单表 orders（示例）</th></tr>'
+     + '<tr><th>订单号</th><th>商品名</th><th>成交金额</th><th>日期</th><th>客户名</th></tr>'
+     + '<tr><td>2026001</td><td>好丽友浪里个浪</td><td>292.77</td><td>2026-09-28</td><td>阿玲</td></tr>'
+     + '<tr><td>2026002</td><td>手工小石头磨牙棒</td><td>39.96</td><td>2026-09-29</td><td>大伟</td></tr>'
+     + '<tr><td>2026003</td><td>好想你枣仁派</td><td>39.83</td><td>2026-09-30</td><td>阿玲</td></tr></table>'
+     + '<table class="sample"><tr><th colspan="3">客户表 customers（示例）</th></tr>'
+     + '<tr><th>客户名</th><th>城市</th><th>注册日期</th></tr>'
+     + '<tr><td>阿玲</td><td>上海</td><td>2026-08-01</td></tr>'
+     + '<tr><td>大伟</td><td>杭州</td><td>2026-08-15</td></tr>'
+     + '<tr><td>小陈</td><td>上海</td><td>2026-09-10</td></tr></table>'
+     + '<p class="note">表里的行数是示例，方便你一眼看懂逻辑；后面的综合题会用到你真实的带货数字。</p>'
+     + '</div></div>';
+  document.getElementById("app").innerHTML = h;
+  window.scrollTo(0,0);
+}
+</script>
+<script>
+"use strict";
+var LESSONS = [
+{d:1, tag:"SELECT", t:"把整张表端出来：SELECT *",
+body:`<p>先建立三个感觉：<b>数据库</b>就是存数据的“大仓库”，里面放着很多张像 Excel 一样的<b>表</b>；<b>SQL</b> 就是跟仓库管理员说话的“普通话”——你说一句，他给你拿数据。</p><p>第一句普通话：<b>SELECT</b> = “请给我看看”，<b>*</b> = “全部”，<b>FROM</b> = “从哪张表”。连起来：SELECT * FROM orders = “订单表整张端出来看看”。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders;", note:"-- 把订单表整张端出来看：所有行、所有列"},
+{code:"SELECT *\nFROM customers;", note:"-- 客户表也一样，换个表名就行"}],
+quiz:[
+{q:"SELECT 在 SQL 里相当于说什么？", opts:["请删除这张表","请给我看看","请帮我算一下","请新建一张表"], a:1, why:"SELECT 就是“挑选、查看”的意思，是 SQL 里最常用的词。"},
+{q:"SELECT * FROM orders; 里，* 代表什么？", opts:["乘法","密码","所有的列","随便选一列"], a:2, why:"* 是通配符，表示“所有列都给我”。"},
+{q:"FROM 后面应该跟什么？", opts:["列名","表名","数字","筛选条件"], a:1, why:"FROM = 从哪张表，后面跟表名，比如 orders。"}],
+fill:{prompt:"补全这句：查看客户表的全部内容", parts:["SELECT ", " FROM customers;"], answers:[["*"]], hint:"第一天学的符号：星号代表全部列。", good:"SELECT * FROM customers; 就是“客户表整张端出来”。"}},
+
+{d:2, tag:"选列", t:"只看想看的列：SELECT 列名",
+body:`<p>整张表端出来信息太多，看着晕。<b>点名要列</b>就行：SELECT 后面写你想看的列名，列之间用<b>英文逗号</b>隔开。</p><p>记住顺序：<b>SELECT 在前，FROM 在后</b>，反了管理员听不懂。</p>`,
+ex:[
+{code:"SELECT product, amount\nFROM orders;", note:"-- 只看商品名和成交金额两列"},
+{code:"SELECT customer, city\nFROM customers;", note:"-- 只看客户名和城市"}],
+quiz:[
+{q:"SELECT product, amount FROM orders; 会返回几列？", opts:["1","2","3","整张表"], a:1, why:"点名要了两列：product 和 amount。"},
+{q:"列名之间用什么分隔？", opts:["中文顿号、","英文逗号 ,","分号 ;","空格"], a:1, why:"SQL 里分隔列用英文逗号，注意是半角符号。"},
+{q:"只想看订单的日期和客户名，怎么写？", opts:["SELECT * FROM orders;","SELECT sale_date, customer FROM orders;","SELECT sale_date customer FROM orders;","FROM orders SELECT sale_date, customer;"], a:1, why:"SELECT 在前，FROM 在后，列之间加逗号。"}],
+fill:{prompt:"补全：只看订单表里的商品名", parts:["SELECT ", " FROM orders;"], answers:[["product"]], hint:"商品名这列叫 product。", good:"点名要列，是 SELECT 最常用的姿势。"}},
+
+{d:3, tag:"WHERE", t:"筛子：WHERE",
+body:`<p>行太多？<b>WHERE</b> 就是筛子：只留下满足条件的行。比如 <b>amount &gt; 100</b> = 金额大于 100 的留下。</p><p>筛文字和筛数字不一样：<b>文字条件要用单引号包起来</b>，比如 product = '好丽友浪里个浪'；数字不用。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nWHERE amount > 100;", note:"-- 只看成交金额大于 100 的订单"},
+{code:"SELECT product, amount\nFROM orders\nWHERE product = '好丽友浪里个浪';", note:"-- 只看这个商品；文字要加单引号，数字不用"}],
+quiz:[
+{q:"WHERE 的作用是？", opts:["排序","筛选行","选列","分组"], a:1, why:"WHERE 是筛子，按条件留下符合的行。"},
+{q:"WHERE amount > 100 会留下？", opts:["金额小于 100 的","金额大于 100 的","金额等于 100 的","所有行"], a:1, why:"> 是“大于”，等于 100 的不算。"},
+{q:"查商品名是“好想你枣仁派”的订单，条件怎么写？", opts:["WHERE product = 好想你枣仁派","WHERE product = '好想你枣仁派'","WHERE '好想你枣仁派' = product","WHERE product 是 '好想你枣仁派'"], a:1, why:"文字条件必须用单引号包起来，顺序是“列名 = '值'”。"}],
+fill:{prompt:"补全：只看金额小于 50 的订单", parts:["SELECT *\nFROM orders\nWHERE amount ", ";"], answers:[["< 50","<50"]], hint:"小于号 <，后面跟数字 50。", good:"WHERE amount < 50; ——筛子就位。"}},
+
+{d:4, tag:"多条件", t:"条件叠叠乐：AND / OR / IN / BETWEEN",
+body:`<p>条件可以叠加：<b>AND</b>（同时满足）、<b>OR</b>（满足一个就行）。</p><p>还有两个省事的：<b>IN</b>（是其中之一）、<b>BETWEEN</b>（在两者之间，<b>两端都算</b>）。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nWHERE amount >= 30 AND amount <= 300;", note:"-- 金额在 30 到 300 之间的订单"},
+{code:"SELECT *\nFROM customers\nWHERE city IN ('上海', '杭州');", note:"-- 城市是上海或杭州的客户"}],
+quiz:[
+{q:"WHERE a AND b 表示？", opts:["a、b 任满足一个","a、b 都要满足","a、b 都不满足","先满足 a 再满足 b"], a:1, why:"AND = 并且，两个条件同时成立。"},
+{q:"BETWEEN 30 AND 300 包含 30 和 300 本身吗？", opts:["都不包含","只包含 30","都包含","只包含 300"], a:2, why:"BETWEEN 是闭区间，两端都算。"},
+{q:"想查“上海或杭州”的客户，除了 IN 还可以用？", opts:["city = '上海' AND city = '杭州'","city = '上海' OR city = '杭州'","city BETWEEN '上海' AND '杭州'","NOT city = '上海'"], a:1, why:"OR = 或者。注意 AND 在这里永远查不到（一行不可能同时是两个城市）。"}],
+fill:{prompt:"补全：金额大于 200 或者小于 50 的订单", parts:["SELECT *\nFROM orders\nWHERE amount > 200 ", " amount < 50;"], answers:[["OR"]], hint:"二选一用哪个词？OR。", good:"OR 把两个条件并起来了。"}},
+
+{d:5, tag:"排序", t:"排队：ORDER BY + LIMIT",
+body:`<p><b>ORDER BY</b> = 排队。<b>DESC</b> 从大到小，<b>ASC</b> 从小到大（默认不写就是 ASC）。</p><p><b>LIMIT n</b> = 只要前 n 个。两个一组合，就是“销量前三”这种榜单。</p>`,
+ex:[
+{code:"SELECT product, amount\nFROM orders\nORDER BY amount DESC;", note:"-- 按金额从大到小排队"},
+{code:"SELECT product, amount\nFROM orders\nORDER BY amount DESC\nLIMIT 2;", note:"-- 只取最贵的两单：榜单前二"}],
+quiz:[
+{q:"ORDER BY amount DESC 是？", opts:["按金额从小到大","按金额从大到小","随机排","按名称排序"], a:1, why:"DESC = descending（下降），从大到小。"},
+{q:"LIMIT 3 的作用？", opts:["跳过 3 行","只要前 3 行","每页 3 行","删除 3 行"], a:1, why:"LIMIT 限制返回的行数，只要前面的。"},
+{q:"“金额最低的 1 单”怎么写？", opts:["ORDER BY amount DESC LIMIT 1","ORDER BY amount ASC LIMIT 1","WHERE amount = MIN LIMIT 1","LIMIT 1 ORDER BY amount"], a:1, why:"最低 = 从小到大排取第一个；ORDER BY 要写在 LIMIT 前面。"}],
+fill:{prompt:"补全：按日期从早到晚排", parts:["SELECT *\nFROM orders\nORDER BY sale_date ", ";"], answers:[["ASC"]], hint:"从小到大是 ASC（ascending），默认不写也是它。", good:"日期从早到晚 = 从小到大 = ASC。"}},
+
+{d:6, tag:"COUNT", t:"数数：COUNT",
+body:`<p><b>COUNT</b> = 数数。<b>COUNT(*)</b> 数有几行，常用来回答“一共有多少单”。</p><p>注意：它返回的是<b>一个数字</b>，不是一张表。数数也能和 WHERE 叠加：先筛再数。</p>`,
+ex:[
+{code:"SELECT COUNT(*)\nFROM orders;", note:"-- 订单一共有几行（几单）"},
+{code:"SELECT COUNT(*)\nFROM orders\nWHERE amount > 100;", note:"-- 金额大于 100 的有几单：筛子 + 数数可以叠加"}],
+quiz:[
+{q:"COUNT(*) 返回的是？", opts:["一张表","一个数字","一列文字","对或错"], a:1, why:"COUNT 数出几行，结果就是一个数字。"},
+{q:"SELECT COUNT(*) FROM customers; 算的是？", opts:["客户表有几列","客户有几人","城市有几个","订单有几单"], a:1, why:"FROM customers，数的就是客户表的行数 = 客户人数。"},
+{q:"“上海有几个客户”怎么写？", opts:["SELECT COUNT(*) FROM customers WHERE city = '上海';","SELECT * FROM customers WHERE COUNT = '上海';","SELECT COUNT(city) FROM customers = '上海';","SELECT 上海 FROM customers COUNT(*);"], a:0, why:"先 WHERE 筛出上海，再 COUNT 数数。"}],
+fill:{prompt:"补全：数一数订单表一共几单", parts:["SELECT ", " FROM orders;"], answers:[["COUNT(*)"]], hint:"数行数用 COUNT(*)，括号里是星号。", good:"COUNT(*) 是你第一个“算出来”的词，里程碑！"}},
+
+{d:7, tag:"SUM", t:"求和：SUM",
+body:`<p><b>SUM</b> = 求和。成交金额加总就是 <b>GMV</b>（一段时间内的总成交额）。</p><p>比如你“好丽友浪里个浪 25 单一共 292.77 元”——这个 292.77 就是 SUM 算出来的。</p>`,
+ex:[
+{code:"SELECT SUM(amount)\nFROM orders;", note:"-- 所有订单金额加总 = 总 GMV"},
+{code:"SELECT SUM(amount)\nFROM orders\nWHERE product = '好丽友浪里个浪';", note:"-- 这个商品一共卖了多少钱"}],
+quiz:[
+{q:"SUM(amount) 是在算？", opts:["平均金额","金额总和","订单数量","最大金额"], a:1, why:"SUM = 求和，加总。"},
+{q:"GMV 一般用什么算？", opts:["COUNT","AVG","SUM","MAX"], a:2, why:"GMV 是总成交额，就是金额的 SUM。"},
+{q:"“10 月份的 GMV”怎么写？", opts:["SELECT SUM(amount) FROM orders WHERE sale_date >= '2026-10-01';","SELECT COUNT(amount) FROM orders = '2026-10';","SELECT SUM(*) FROM orders WHERE sale_date = 10;","SELECT amount FROM orders SUM;"], a:0, why:"SUM 求和 + WHERE 筛 10 月（日期用字符串比较，“2026-10-01”之后）。"}],
+fill:{prompt:"补全：算所有订单的金额总和", parts:["SELECT ", "(amount) FROM orders;"], answers:[["SUM"]], hint:"求和的英文是 SUM。", good:"SUM(amount) ——以后算 GMV 就靠它了。"}},
+
+{d:8, tag:"平均最值", t:"平均与最值：AVG / MAX / MIN",
+body:`<p><b>AVG</b> 平均、<b>MAX</b> 最大、<b>MIN</b> 最小。客单价 = AVG(amount)。</p><p>它们和 COUNT、SUM 一样，都是“把一堆数变成一个数”的<b>聚合函数</b>，一次可以查好几个。</p>`,
+ex:[
+{code:"SELECT AVG(amount)\nFROM orders;", note:"-- 平均每单多少钱（客单价）"},
+{code:"SELECT MAX(amount), MIN(amount)\nFROM orders;", note:"-- 最大的一单和最小的一单，一次查两个"}],
+quiz:[
+{q:"客单价用哪个算？", opts:["SUM","COUNT","AVG","MAX"], a:2, why:"客单价 = 平均每单金额 = AVG。"},
+{q:"SELECT MAX(amount), MIN(amount) 返回几个数？", opts:["1","2","3","一张表"], a:1, why:"两个聚合函数，返回两个数：最大值和最小值。"},
+{q:"“金额最高的那一单是多少钱”？", opts:["SELECT amount FROM orders WHERE MAX;","SELECT MAX(amount) FROM orders;","SELECT TOP amount FROM orders;","SELECT amount MAX FROM orders;"], a:1, why:"MAX(amount) 直接给你最大值。"}],
+fill:{prompt:"补全：算平均每单金额", parts:["SELECT ", "(amount) FROM orders;"], answers:[["AVG"]], hint:"平均的英文是 AVG。", good:"AVG 到手，聚合函数家族又添一员。"}},
+
+{d:9, tag:"分组", t:"分篮子：GROUP BY",
+body:`<p><b>GROUP BY</b> = 分篮子：按某一列把行分成几组，再对每组算数。</p><p>“每个商品各卖了几单”——先按商品分篮，再每篮 COUNT。你的真实数据：浪里个浪 25 单、磨牙棒 3 单、枣仁派 3 单，就是这么分出来的。</p>`,
+ex:[
+{code:"SELECT product, COUNT(*)\nFROM orders\nGROUP BY product;", note:"-- 每个商品各有几单"},
+{code:"SELECT product, SUM(amount)\nFROM orders\nGROUP BY product;", note:"-- 每个商品各卖了多少钱"}],
+quiz:[
+{q:"GROUP BY product 是把订单？", opts:["按金额排序","按商品分成几组","删除重复商品","只留一个商品"], a:1, why:"GROUP BY = 按某列分篮子，同一商品的订单进同一个篮子。"},
+{q:"SELECT 里的 product 和 GROUP BY 里的 product？", opts:["没关系","一般要对应","不能同时出现","顺序无所谓"], a:1, why:"SELECT 里出现的普通列，通常就是 GROUP BY 分组的列。"},
+{q:"“每个客户各下了几单”怎么写？", opts:["SELECT customer, COUNT(*) FROM orders GROUP BY customer;","SELECT COUNT(*) FROM orders WHERE customer GROUP BY;","SELECT customer FROM orders COUNT(*) GROUP;","SELECT GROUP BY customer COUNT(*);"], a:0, why:"按客户分篮，每篮 COUNT 数单数。"}],
+fill:{prompt:"补全：按商品分组，算每个商品的 GMV", parts:["SELECT product, SUM(amount)\nFROM orders\n", " product;"], answers:[["GROUP BY"]], hint:"分组的英文是 GROUP BY。", good:"GROUP BY 是 SQL 的分水岭，你跨过来了！"}},
+
+{d:10, tag:"HAVING", t:"筛篮子：HAVING",
+body:`<p><b>WHERE</b> 筛的是“原始行”，<b>HAVING</b> 筛的是“分好组、算完数的结果”。</p><p>比如“只看单数 ≥2 的商品”——得先 GROUP BY 算出每组几单，再用 HAVING 过滤。顺序：WHERE → GROUP BY → HAVING。</p>`,
+ex:[
+{code:"SELECT product, COUNT(*)\nFROM orders\nGROUP BY product\nHAVING COUNT(*) >= 2;", note:"-- 只保留订单数 ≥2 的商品"},
+{code:"SELECT product, SUM(amount)\nFROM orders\nGROUP BY product\nHAVING SUM(amount) > 100;", note:"-- 只保留 GMV 超过 100 的商品"}],
+quiz:[
+{q:"HAVING 和 WHERE 的区别？", opts:["没区别","WHERE 筛分组后的结果，HAVING 筛原始行","WHERE 筛原始行，HAVING 筛分组算完的结果","HAVING 只能和 COUNT 用"], a:2, why:"顺序是 WHERE → GROUP BY → HAVING：先筛行，再分组，最后筛分组结果。"},
+{q:"HAVING 写在哪个后面？", opts:["SELECT 后面","FROM 后面","GROUP BY 后面","WHERE 前面"], a:2, why:"HAVING 紧跟 GROUP BY，过滤分组结果。"},
+{q:"“GMV 超过 100 的商品”怎么写？", opts:["SELECT product, SUM(amount) FROM orders GROUP BY product HAVING SUM(amount) > 100;","SELECT product FROM orders WHERE SUM(amount) > 100 GROUP BY product;","SELECT product, SUM(amount) FROM orders HAVING SUM(amount) > 100;","SELECT product FROM orders GROUP BY product WHERE amount > 100;"], a:0, why:"WHERE 里不能用聚合函数，筛“算完的结果”必须用 HAVING。"}],
+fill:{prompt:"补全：分组后只保留单数大于 5 的商品", parts:["SELECT product, COUNT(*)\nFROM orders\nGROUP BY product\n", " COUNT(*) > 5;"], answers:[["HAVING"]], hint:"筛分组结果用 HAVING。", good:"WHERE 管行，HAVING 管组——这对 CP 记住了。"}},
+];
+/* ------- Day 11-20 追加 ------- */
+LESSONS.push(
+{d:11, tag:"别名", t:"起小名：AS",
+body:`<p><b>AS</b> = 起小名。列名 product 查出来不好看？AS 商品名。表名 orders 太长？AS o。</p><p>别名不改数据，只改显示出来的名字，让结果和 SQL 都更清爽。</p>`,
+ex:[
+{code:"SELECT product AS 商品名,\n       SUM(amount) AS 总成交\nFROM orders\nGROUP BY product;", note:"-- 查出来的列名变成中文小名"},
+{code:"SELECT o.product, o.amount\nFROM orders AS o;", note:"-- 表起别名 o，后面用 o.product 简写"}],
+quiz:[
+{q:"AS 的作用？", opts:["排序","起别名","筛选","分组"], a:1, why:"AS = 给列或表起个小名，不影响数据。"},
+{q:"SELECT SUM(amount) AS 总成交，查出来的列名是？", opts:["SUM(amount)","amount","总成交","orders"], a:2, why:"别名会替换显示的列名。"},
+{q:"FROM orders AS o 后，下面哪种写法对？", opts:["SELECT orders.product","SELECT o.product","SELECT product o","SELECT AS o.product"], a:1, why:"起了别名 o，后面就用 o. 来引用这张表的列。"}],
+fill:{prompt:"补全：给 COUNT(*) 起个别名叫 单数", parts:["SELECT COUNT(*) ", " 单数\nFROM orders;"], answers:[["AS"]], hint:"起别名的关键词是 AS。", good:"别名是 SQL 的“备注名”，越到后面越常用。"}},
+
+{d:12, tag:"JOIN", t:"拼表：JOIN 初识",
+body:`<p>订单表有“客户名”，客户表也有“客户名”——这就是两张表的“榫头”。</p><p><b>JOIN</b> = 把两张表按榫头拼成一张宽表，这样一行里既有订单信息、又有客户的城市。<b>ON</b> 后面写拼起来的条件。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nJOIN customers\n  ON orders.customer = customers.customer;", note:"-- 按客户名拼起来：每单后面都带上了客户的城市"}],
+quiz:[
+{q:"JOIN 是用来？", opts:["删除表","把两张表按关联列拼起来","排序","去重"], a:1, why:"JOIN 把有关系的两张表横向拼成一张。"},
+{q:"ON 后面跟的是？", opts:["排序规则","两张表拼起来的条件","筛选条件","分组列"], a:1, why:"ON 指定“按哪两列对上”，比如客户名 = 客户名。"},
+{q:"订单表和客户表能 JOIN，靠的是？", opts:["都有 amount 列","都有 customer（客户名）列","表名很像","行数一样"], a:1, why:"关联列是两张表都有的“客户名”，它是榫头。"}],
+fill:{prompt:"补全：把订单表和客户表按客户名拼起来", parts:["SELECT *\nFROM orders\nJOIN customers\n", " orders.customer = customers.customer;"], answers:[["ON"]], hint:"拼表条件前面的关键词是 ON。", good:"JOIN 是多表查询的开门钥匙。"}},
+
+{d:13, tag:"内连接", t:"INNER JOIN + 跨表筛选",
+body:`<p>JOIN 默认就是 <b>INNER JOIN</b>：只保留两边都对得上的行。</p><p>再配上 WHERE，就能问“上海客户的订单”这种跨表问题——注意城市在客户表里，要写 <b>customers.city</b> 指明。</p>`,
+ex:[
+{code:"SELECT orders.product, customers.city\nFROM orders\nINNER JOIN customers\n  ON orders.customer = customers.customer\nWHERE customers.city = '上海';", note:"-- 上海客户都买了啥：拼表 + 筛选"}],
+quiz:[
+{q:"INNER JOIN 只保留？", opts:["左表所有行","右表所有行","两边都对得上的行","两边都对不上的行"], a:2, why:"INNER = 取交集，对不上的行会被丢掉。"},
+{q:"跨表筛选“上海客户的订单”，WHERE 里写哪列？", opts:["orders.city","customers.city","city","orders.customer"], a:1, why:"城市在客户表里，要写 customers.city 指明是哪张表的。"},
+{q:"下面哪句能查“杭州客户的订单金额”？", opts:["SELECT amount FROM orders INNER JOIN customers ON orders.customer=customers.customer WHERE customers.city='杭州';","SELECT amount FROM customers WHERE city='杭州';","SELECT city FROM orders WHERE amount='杭州';","SELECT * FROM orders, customers WHERE city='杭州';"], a:0, why:"先 JOIN 拼起来，再 WHERE 筛杭州，SELECT 拿金额。"}],
+fill:{prompt:"补全 INNER JOIN 的拼表条件", parts:["SELECT *\nFROM orders\nINNER JOIN customers\n", " orders.customer = customers.customer;"], answers:[["ON"]], hint:"和昨天一样，拼表条件用 ON。", good:"INNER JOIN + WHERE 是跨表查询的基本功。"}},
+
+{d:14, tag:"左连接", t:"一个都不能少：LEFT JOIN",
+body:`<p><b>LEFT JOIN</b> = 左表全保留，右表对不上的地方填空。</p><p>比如“所有客户、以及他们各下了几单”——没下过单的客户也要出现。“左”指的就是 FROM 后面的第一张表。</p>`,
+ex:[
+{code:"SELECT customers.customer,\n       COUNT(orders.order_no) AS 单数\nFROM customers\nLEFT JOIN orders\n  ON customers.customer = orders.customer\nGROUP BY customers.customer;", note:"-- 所有客户都保留，没下单的单数是 0"}],
+quiz:[
+{q:"LEFT JOIN 里，“左”指的是？", opts:["写在 JOIN 左边的表","数据量小的表","先建的表","随便哪张"], a:0, why:"FROM 后面的第一张表就是左表，它的行全部保留。"},
+{q:"没下过单的客户，在 LEFT JOIN 结果里？", opts:["消失了","还在，订单部分是空","报错","变成一行乱码"], a:1, why:"左表行全保留，对不上右表的地方填空（NULL）。"},
+{q:"“所有客户及订单数（含没下过单的）”该用？", opts:["INNER JOIN","LEFT JOIN","RIGHT JOIN","不用 JOIN"], a:1, why:"要保留“没下单的客户”，必须用 LEFT JOIN 从客户表出发。"}],
+fill:{prompt:"补全：客户表左连接订单表", parts:["SELECT *\nFROM customers\n", " JOIN orders\n  ON customers.customer = orders.customer;"], answers:[["LEFT"]], hint:"左连接的英文是 LEFT JOIN。", good:"LEFT JOIN 是“一个都不能少”的温柔。"}},
+
+{d:15, tag:"综合", t:"组装！每个城市的 GMV",
+body:`<p>把 JOIN、GROUP BY、别名、ORDER BY 组装起来，就能回答真正的业务问题：“<b>每个城市贡献了多少 GMV？</b>”</p><p>读 SQL 的顺序：FROM 拼表 → GROUP BY 分组 → SELECT 取列（书写顺序 ≠ 执行顺序）。</p>`,
+ex:[
+{code:"SELECT c.city AS 城市,\n       SUM(o.amount) AS GMV\nFROM customers AS c\nJOIN orders AS o\n  ON c.customer = o.customer\nGROUP BY c.city\nORDER BY GMV DESC;", note:"-- 每个城市的 GMV，从大到小排：拼表→分组→求和→排序，一气呵成"}],
+quiz:[
+{q:"这句 SQL 的执行顺序大概是？", opts:["SELECT→FROM→WHERE","FROM→JOIN→GROUP BY→SELECT","GROUP BY→FROM→SELECT","ORDER BY 最先"], a:1, why:"先 FROM/JOIN 拼表，再 GROUP BY 分组，最后 SELECT 取列（书写顺序≠执行顺序）。"},
+{q:"c 和 o 是？", opts:["列名","表的别名","数据库名","函数"], a:1, why:"customers AS c、orders AS o，写 c.city 比写 customers.city 省事。"},
+{q:"ORDER BY GMV DESC 里，GMV 指的是？", opts:["原始列","SELECT 里起的别名","表名","随便写的"], a:1, why:"ORDER BY 可以用 SELECT 里定义的列别名。"}],
+fill:{prompt:"补全：按城市分组", parts:["SELECT c.city, SUM(o.amount)\nFROM customers AS c\nJOIN orders AS o ON c.customer = o.customer\n", " c.city;"], answers:[["GROUP BY"]], hint:"分组关键词 GROUP BY。", good:"拼表+分组+排序，你已经能写业务查询了！"}},
+
+{d:16, tag:"子查询", t:"查询里套查询：子查询",
+body:`<p><b>子查询</b> = 查询里套查询。先在括号里算个“小账”，外层再拿它比。</p><p>比如“找出高于平均单价的订单”：括号里先算 AVG，外层 WHERE amount &gt; 它。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nWHERE amount > (\n  SELECT AVG(amount) FROM orders\n);", note:"-- 括号里先算出平均金额，外层筛出高于平均的订单"}],
+quiz:[
+{q:"子查询写在哪？", opts:["只能单独运行","括号里，嵌在外层查询中","只能写在 SELECT 后","注释里"], a:1, why:"子查询用括号包起来，放在外层查询的条件或列表里。"},
+{q:"上面例子中，括号里的查询先算出什么？", opts:["最大金额","平均金额","订单总数","商品列表"], a:1, why:"SELECT AVG(amount) FROM orders = 平均每单金额。"},
+{q:"“找出金额最高的那一单”的子查询写法？", opts:["SELECT * FROM orders WHERE amount = (SELECT MAX(amount) FROM orders);","SELECT * FROM orders WHERE amount > MAX(amount);","SELECT MAX(*) FROM orders;","SELECT * FROM orders HAVING amount = MAX;"], a:0, why:"先子查询算出 MAX，再用 = 对上它。"}],
+fill:{prompt:"补全：高于平均金额的订单", parts:["SELECT *\nFROM orders\nWHERE amount > (SELECT ", "(amount) FROM orders);"], answers:[["AVG"]], hint:"平均用 AVG。", good:"子查询就是“先算小账，再比大小”。"}},
+
+{d:17, tag:"IN子查询", t:"IN + 子查询：先有名單",
+body:`<p>子查询还能返回一列“名单”，外层用 <b>IN</b> 来匹配。</p><p>“上海客户的订单”：括号里先查出上海客户名单，外层要“名单里的人”的订单。很多跨表问题，JOIN 和子查询都能写，选顺手的就行。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nWHERE customer IN (\n  SELECT customer FROM customers\n  WHERE city = '上海'\n);", note:"-- 括号里是上海客户名单，外层要“名单里的人”的订单"}],
+quiz:[
+{q:"IN 后面括号里通常是？", opts:["一个数字","一列值的名单","一张完整的表","一段文字"], a:1, why:"IN（名单）：判断某列的值在不在这串名单里。"},
+{q:"这个例子不用 JOIN 也能实现，说明？", opts:["子查询和 JOIN 经常能互相替代","子查询比 JOIN 快","JOIN 是错的","IN 只能和子查询用"], a:0, why:"很多“跨表”问题，JOIN 和子查询都能写，选顺手的就行。"},
+{q:"“买过“好丽友浪里个浪”的客户有哪些”？", opts:["SELECT customer FROM customers WHERE customer IN (SELECT customer FROM orders WHERE product='好丽友浪里个浪');","SELECT customer FROM orders IN customers;","SELECT * FROM customers WHERE product='好丽友浪里个浪';","SELECT customer FROM orders JOIN product;"], a:0, why:"先子查询从订单表拿“买过它的人”名单，再从客户表里 IN 出来。"}],
+fill:{prompt:"补全：杭州客户的订单", parts:["SELECT *\nFROM orders\nWHERE customer ", " (\n  SELECT customer FROM customers WHERE city = '杭州'\n);"], answers:[["IN"]], hint:"名单匹配用 IN。", good:"IN + 子查询 = 先有名單，再对号入座。"}},
+
+{d:18, tag:"打标签", t:"贴标签：CASE WHEN",
+body:`<p><b>CASE WHEN</b> = 按条件贴标签。金额 ≥200 贴“大单”，否则贴“小单”。</p><p>标签是算出来的新列，不改原数据。记住结构：CASE WHEN … THEN … ELSE … <b>END</b>，END 收尾别忘。</p>`,
+ex:[
+{code:"SELECT product, amount,\n  CASE WHEN amount >= 200 THEN '大单'\n       ELSE '小单' END AS 单型\nFROM orders;", note:"-- 新增一列“单型”：大单/小单，记得用 END 收尾"}],
+quiz:[
+{q:"CASE WHEN 的作用？", opts:["筛选行","按条件生成新列（贴标签）","排序","分组"], a:1, why:"CASE WHEN 根据条件给每行贴个标签，是一列新的计算结果。"},
+{q:"CASE 必须以什么结尾？", opts:["FINISH","END","CLOSE","STOP"], a:1, why:"CASE … WHEN … THEN … ELSE … END，END 收尾别忘了。"},
+{q:"“金额≥100 叫“达标”，否则叫“未达标””怎么写？", opts:["CASE WHEN amount >= 100 THEN '达标' ELSE '未达标' END","IF amount >= 100 THEN '达标'","WHEN amount >= 100 = '达标'","CASE amount > 100 THEN 达标 END"], a:0, why:"标准结构：CASE WHEN 条件 THEN 结果 ELSE 结果 END，文字加单引号。"}],
+fill:{prompt:"补全 CASE WHEN 的收尾", parts:["SELECT CASE WHEN amount >= 200 THEN '大单' ELSE '小单' ", "\nFROM orders;"], answers:[["END"]], hint:"CASE 以什么结尾？END。", good:"CASE WHEN 是“贴标签神器”，报表里天天见。"}},
+
+{d:19, tag:"模糊匹配", t:"模糊搜索：LIKE",
+body:`<p>记不清全名？<b>LIKE</b> + 通配符 <b>%</b>（代表任意多个字符）来模糊找。</p><p>'%浪%' = 名字里带“浪”的；'阿%' = 以“阿”开头的。注意：模糊必须用 LIKE，= 是精确匹配。</p>`,
+ex:[
+{code:"SELECT *\nFROM orders\nWHERE product LIKE '%浪%';", note:"-- 商品名里带“浪”的订单：% 是“任意字符”"},
+{code:"SELECT *\nFROM customers\nWHERE customer LIKE '阿%';", note:"-- 客户名以“阿”开头的"}],
+quiz:[
+{q:"% 在 LIKE 里表示？", opts:["百分号","任意多个字符","一个空格","结束符"], a:1, why:"% 是通配符，代表“这里可以是任何字、几个都行”。"},
+{q:"WHERE product LIKE '%浪%' 会命中？", opts:["只有“浪”一个字","名字里带“浪”的商品","名字以“浪”结尾的","所有商品"], a:1, why:"前后都有 %，只要中间含“浪”就行。"},
+{q:"“客户名以“大”开头的”怎么写？", opts:["WHERE customer LIKE '大%';","WHERE customer = '大%';","WHERE customer LIKE '%大';","WHERE customer > '大';"], a:0, why:"= 是精确匹配，模糊必须用 LIKE；“大%”= 以大开头。"}],
+fill:{prompt:"补全：商品名里带“派”的订单", parts:["SELECT *\nFROM orders\nWHERE product LIKE '", "';"], answers:[["%派%"]], hint:"前后都要加 %：'%派%'。", good:"LIKE + %，模糊搜索的万能钥匙。"}},
+
+{d:20, tag:"日期", t:"玩转日期：SUBSTR",
+body:`<p>日期是字符串也能玩：<b>SUBSTR(sale_date, 1, 7)</b> 取前 7 个字符，“2026-10-03” → “2026-10”。</p><p>再按它 GROUP BY，就是按月统计 GMV——日期函数让 SQL 有了“时间感”。</p>`,
+ex:[
+{code:"SELECT SUBSTR(sale_date, 1, 7) AS 月份,\n       SUM(amount) AS GMV\nFROM orders\nGROUP BY 月份;", note:"-- 取日期的年月部分，按月算 GMV"}],
+quiz:[
+{q:"SUBSTR(sale_date, 1, 7) 对 '2026-10-03' 返回？", opts:["2026","10-03","2026-10","2026-10-03"], a:2, why:"从第 1 个字符取 7 个：2026-10。"},
+{q:"按月统计 GMV 的关键是？", opts:["ORDER BY 日期","先取出“年月”再 GROUP BY","WHERE 月份","COUNT 日期"], a:1, why:"把日期变成“年月”，再按年月分组求和。"},
+{q:"“每天的订单数”怎么写？", opts:["SELECT sale_date, COUNT(*) FROM orders GROUP BY sale_date;","SELECT COUNT(*) FROM orders GROUP BY 月;","SELECT sale_date FROM orders WHERE COUNT;","SELECT DAY(sale_date) COUNT(*) FROM orders;"], a:0, why:"日期本身就能直接 GROUP BY，一天一组。"}],
+fill:{prompt:"补全：按月分组", parts:["SELECT SUBSTR(sale_date, 1, 7) AS 月份, SUM(amount)\nFROM orders\n", " 月份;"], answers:[["GROUP BY"]], hint:"分组用 GROUP BY。", good:"日期函数让 SQL 有了“时间感”。"}}
+);
+/* ------- Day 21-30 追加 ------- */
+LESSONS.push(
+{d:21, tag:"综合", t:"综合：本月商品销量榜",
+body:`<p>综合题来了：“<b>本月各商品销量榜</b>”。拆三步：<b>WHERE</b> 筛本月 → <b>GROUP BY</b> 按商品分组 → <b>ORDER BY</b> 按单数从大到小。</p><p>用你的真实数据：浪里个浪 25 单、磨牙棒 3 单、枣仁派 3 单——榜单就是这么排出来的。</p>`,
+ex:[
+{code:"SELECT product AS 商品,\n       COUNT(*) AS 单数,\n       SUM(amount) AS GMV\nFROM orders\nWHERE sale_date >= '2026-10-01'\nGROUP BY product\nORDER BY 单数 DESC;", note:"-- 本月各商品的单数和 GMV，按单数排榜"}],
+quiz:[
+{q:"这句的 WHERE 在干嘛？", opts:["排序","只留 10 月的订单","分组","去重"], a:1, why:"sale_date >= '2026-10-01' 筛出 10 月及以后的订单。"},
+{q:"ORDER BY 单数 DESC 排的是？", opts:["SELECT 里的别名“单数”","原始列","表名","随机"], a:0, why:"别名单数 = COUNT(*)，按它从大到小排就是销量榜。"},
+{q:"如果只想看榜单前 2 名，加什么？", opts:["WHERE 2","LIMIT 2","TOP 2 行","HAVING 2"], a:1, why:"LIMIT 2 取前两名，写在最后。"}],
+fill:{prompt:"补全：只统计 10 月的订单", parts:["SELECT product, COUNT(*)\nFROM orders\nWHERE sale_date ", " '2026-10-01'\nGROUP BY product;"], answers:[ [">= '2026-10-01'", ">='2026-10-01'"] ], hint:"10 月 1 日及以后：>= '2026-10-01'。", good:"WHERE + GROUP BY + ORDER BY，三件套组装成功！"}},
+
+{d:22, tag:"综合", t:"综合：每个城市的贡献",
+body:`<p>“<b>每个城市有多少客户、贡献多少 GMV？</b>”——客户表 LEFT JOIN 订单表，按城市分组。</p><p>用 LEFT JOIN：没下过单的客户也算进来。<b>DISTINCT</b> 去重：一个客户多单也只算一个人。</p>`,
+ex:[
+{code:"SELECT c.city AS 城市,\n       COUNT(DISTINCT c.customer) AS 客户数,\n       SUM(o.amount) AS GMV\nFROM customers AS c\nLEFT JOIN orders AS o\n  ON c.customer = o.customer\nGROUP BY c.city;", note:"-- 每个城市的客户数和 GMV"}],
+quiz:[
+{q:"为什么用 LEFT JOIN 而不是 INNER JOIN？", opts:["更快","保留没下过单的客户","语法要求","随便用的"], a:1, why:"从客户表出发 LEFT JOIN，没下单的客户也会出现。"},
+{q:"COUNT(DISTINCT c.customer) 的 DISTINCT 是？", opts:["排序","去重计数","求和","别名"], a:1, why:"DISTINCT 去掉重复，一个客户只算一次。"},
+{q:"“每个城市的订单数”怎么写？", opts:["SELECT c.city, COUNT(o.order_no) FROM customers c LEFT JOIN orders o ON c.customer=o.customer GROUP BY c.city;","SELECT city, COUNT(*) FROM customers;","SELECT city FROM orders GROUP BY city;","SELECT COUNT(city) FROM customers JOIN orders;"], a:0, why:"拼表后按城市分组，COUNT 订单号就是订单数。"}],
+fill:{prompt:"补全：去重计数", parts:["SELECT COUNT(", " c.customer) FROM customers;"], answers:[["DISTINCT"]], hint:"去重的关键词是 DISTINCT。", good:"DISTINCT 是“只算一次”的承诺。"}},
+
+{d:23, tag:"综合", t:"综合：找出复购客户",
+body:`<p>“<b>买过 2 次以上的客户</b>” = 按客户分组 → HAVING COUNT(*) >= 2。</p><p>复购是带货的基本盘，这句非常实用。记住：WHERE 里不能用聚合函数，筛“算完的分组结果”只能用 HAVING。</p>`,
+ex:[
+{code:"SELECT customer AS 客户,\n       COUNT(*) AS 下单次数\nFROM orders\nGROUP BY customer\nHAVING COUNT(*) >= 2;", note:"-- 下单 ≥2 次的客户：复购人群"}],
+quiz:[
+{q:"找“复购客户”为什么用 HAVING 不用 WHERE？", opts:["WHERE 写起来长","要先分组算出次数，再筛分组结果","HAVING 更快","WHERE 不能和 COUNT 用"], a:1, why:"WHERE 里不能用聚合函数，筛“算完的分组结果”只能用 HAVING。"},
+{q:"HAVING COUNT(*) >= 2 留下的是？", opts:["所有客户","下单至少 2 次的客户","只下过 2 单的客户","下单最多的 2 个客户"], a:1, why:">= 2 是“至少两次”，2 次、3 次…都算。"},
+{q:"“GMV 超过 200 的客户”？", opts:["SELECT customer, SUM(amount) FROM orders GROUP BY customer HAVING SUM(amount) > 200;","SELECT customer FROM orders WHERE SUM(amount) > 200;","SELECT customer, SUM(amount) FROM orders WHERE amount > 200 GROUP BY customer;","SELECT customer FROM customers HAVING SUM > 200;"], a:0, why:"按客户分组求和，再 HAVING 筛 >200。"}],
+fill:{prompt:"补全：下单次数大于 3 的客户", parts:["SELECT customer, COUNT(*)\nFROM orders\nGROUP BY customer\n", " COUNT(*) > 3;"], answers:[["HAVING"]], hint:"筛分组结果用 HAVING。", good:"复购分析，一句 SQL 就够了。"}},
+
+{d:24, tag:"综合", t:"综合：客单价全景",
+body:`<p>“<b>平均每单多少钱</b>” = AVG。但小心：AVG 会被大单拉高，是“对极端值敏感”的。</p><p>把 AVG、MAX、MIN、COUNT 一起查，一张小报表就有了：平均、最高、最低、单数。</p>`,
+ex:[
+{code:"SELECT AVG(amount) AS 客单价,\n       MAX(amount) AS 最高单,\n       MIN(amount) AS 最低单,\n       COUNT(*) AS 单数\nFROM orders;", note:"-- 四个数字一张小报表"}],
+quiz:[
+{q:"客单价被一单很大的订单拉高了，说明 AVG？", opts:["算错了","对极端值敏感","只能算整数","不能和 MAX 一起用"], a:1, why:"平均数会被极端值拉动，所以要和 MAX/MIN 一起看。"},
+{q:"一次查“平均、最高、最低”，写几个聚合函数？", opts:["1 个","2 个","3 个","4 个"], a:2, why:"AVG、MAX、MIN 三个，一次 SELECT 全查出来。"},
+{q:"“每个商品的客单价”？", opts:["SELECT product, AVG(amount) FROM orders GROUP BY product;","SELECT AVG(amount) FROM orders WHERE product;","SELECT product FROM orders AVG(amount);","SELECT product, SUM(amount)/COUNT FROM orders;"], a:0, why:"按商品分组，每组 AVG。"}],
+fill:{prompt:"补全：查最高单金额", parts:["SELECT ", "(amount) FROM orders;"], answers:[["MAX"]], hint:"最大用 MAX。", good:"一眼看穿数据的“身材”：平均 + 最值。"}},
+
+{d:25, tag:"综合", t:"综合：时间对比",
+body:`<p>“<b>近 7 天 vs 再往前 7 天，GMV 涨了还是跌了？</b>”——用 WHERE 切两个时间段，各算 SUM，对比。</p><p>时间对比是所有业务复盘的起点。记住“<b>左闭右开</b>”：>= 起点 且 < 终点，两个时间段不重不漏。</p>`,
+ex:[
+{code:"-- 近7天 GMV\nSELECT SUM(amount)\nFROM orders\nWHERE sale_date >= '2026-10-03';\n-- 前7天 GMV\nSELECT SUM(amount)\nFROM orders\nWHERE sale_date >= '2026-09-26'\n  AND sale_date < '2026-10-03';", note:"-- 两个时间段各算一次，对比涨跌"}],
+quiz:[
+{q:"“前 7 天”的时间条件为什么是 >= '2026-09-26' AND < '2026-10-03'？", opts:["随便写的","左闭右开，两个时间段不重不漏","必须用 BETWEEN","日期不能比较"], a:1, why:">=起点 且 <终点：两个时间段刚好衔接，不重复不遗漏。"},
+{q:"对比涨跌需要算几次 SUM？", opts:["1 次","2 次","3 次","不用 SUM"], a:1, why:"两个时间段各 SUM 一次，再对比。"},
+{q:"“9 月份的 GMV”？", opts:["SELECT SUM(amount) FROM orders WHERE sale_date >= '2026-09-01' AND sale_date < '2026-10-01';","SELECT SUM(amount) FROM orders WHERE sale_date = '2026-09';","SELECT SUM(amount) FROM orders GROUP BY '2026-09';","SELECT amount FROM orders WHERE sale_date LIKE '09';"], a:0, why:"9 月 = 9-01 到 10-01 之前，左闭右开。"}],
+fill:{prompt:"补全：10 月 1 日之前的订单", parts:["SELECT *\nFROM orders\nWHERE sale_date ", " '2026-10-01';"], answers:[["< '2026-10-01'", "<'2026-10-01'"]], hint:"之前用小于号：< '2026-10-01'。", good:"时间切片，是业务分析的“第一刀”。"}},
+
+{d:26, tag:"实战", t:"实战：读懂别人的 SQL",
+body:`<p>真实工作中，SQL 常常是别人写好的。<b>读懂它比写出它更先到来</b>。</p><p>读 SQL 的顺序：<b>FROM</b>（哪张表）→ <b>WHERE</b>（筛了啥）→ <b>GROUP BY</b>（按啥分）→ <b>SELECT</b>（要了啥）。</p>`,
+ex:[
+{code:"SELECT c.city,\n       COUNT(*) AS 单数\nFROM orders AS o\nJOIN customers AS c\n  ON o.customer = c.customer\nWHERE o.amount > 50\nGROUP BY c.city;", note:"-- 读一读：它在算什么？（答案在测验第 1 题）"}],
+quiz:[
+{q:"上面这句 SQL 在算什么？", opts:["每个城市金额大于 50 的订单数","所有订单的总数","每个客户的金额","城市列表"], a:0, why:"FROM 拼表 → WHERE 筛金额>50 → 按城市分组计数。"},
+{q:"读 SQL 时，第一步先看？", opts:["SELECT","FROM","WHERE","LIMIT"], a:1, why:"先看 FROM/JOIN 知道数据从哪来，再顺藤摸瓜。"},
+{q:"WHERE o.amount > 50 里，o. 的作用？", opts:["装饰","指明 amount 是订单表的","别名定义","排序"], a:1, why:"o 是 orders 的别名，o.amount = 订单表的金额列，多表时必须指明。"}],
+fill:{prompt:"补全：读出这句的目的——按城市统计", parts:["SELECT c.city, COUNT(*)\nFROM customers AS c\nJOIN orders AS o ON c.customer = o.customer\n", " c.city;"], answers:[["GROUP BY"]], hint:"按城市统计 = 按城市分组。", good:"会读 SQL，你就看得懂别人的报表了。"}},
+
+{d:27, tag:"实战", t:"实战：人话翻译成 SQL",
+body:`<p>工作的真实流程：老板说人话 → 你翻译成 SQL。</p><p>“上个月上海客户一共贡献了多少 GMV？”拆解：GMV=SUM，上海客户=JOIN+WHERE city，上个月=WHERE 日期。先找关键词，再拼起来。</p>`,
+ex:[
+{code:"-- 问题：9 月上海客户的 GMV\nSELECT SUM(o.amount)\nFROM orders AS o\nJOIN customers AS c\n  ON o.customer = c.customer\nWHERE c.city = '上海'\n  AND o.sale_date >= '2026-09-01'\n  AND o.sale_date < '2026-10-01';", note:"-- 人话→SQL：先找关键词（GMV/上海/9月），再拼起来"}],
+quiz:[
+{q:"“每个商品卖了多少单”对应？", opts:["SELECT product, COUNT(*) FROM orders GROUP BY product;","SELECT SUM(amount) FROM orders;","SELECT * FROM orders WHERE product;","SELECT COUNT(product) FROM customers;"], a:0, why:"“多少单”=COUNT，“每个商品”=按商品分组。"},
+{q:"“杭州客户有几人”对应？", opts:["SELECT COUNT(*) FROM customers WHERE city = '杭州';","SELECT * FROM customers;","SELECT city FROM customers GROUP BY city;","SELECT COUNT(*) FROM orders WHERE city = '杭州';"], a:0, why:"数人从客户表数，WHERE 筛杭州。"},
+{q:"“金额最高的一单是哪个商品”？", opts:["SELECT product, amount FROM orders ORDER BY amount DESC LIMIT 1;","SELECT MAX(product) FROM orders;","SELECT product FROM orders WHERE amount = MAX;","SELECT product, MAX(amount) FROM orders GROUP BY product LIMIT 1;"], a:0, why:"按金额从大到小排，取第一单，同时要商品名。"}],
+fill:{prompt:"补全翻译：“大单”（金额≥200）的订单有几单", parts:["SELECT COUNT(*)\nFROM orders\nWHERE amount ", " 200;"], answers:[ [">= 200", ">=200"] ], hint:"≥ 是 >=。", good:"人话→SQL，翻译官上岗！"}},
+
+{d:28, tag:"实战", t:"实战：找 bug",
+body:`<p>写 SQL 最常见的不是“不会写”，是“写错一点点”。练就火眼金睛：</p><p>① WHERE 里用聚合函数 ② 文字没加单引号 ③ 顺序写反——都是经典 bug。</p>`,
+ex:[
+{code:"-- 这句有 bug，你能找到吗？\nSELECT product, COUNT(*)\nFROM orders\nWHERE COUNT(*) > 2\nGROUP BY product;", note:"-- bug：WHERE 里不能用 COUNT(*) 这种聚合函数，该用 HAVING"}],
+quiz:[
+{q:"上面 bug 的正确改法？", opts:["把 WHERE COUNT(*) > 2 改成 HAVING COUNT(*) > 2","把 GROUP BY 删掉","把 COUNT(*) 改成 COUNT","把 WHERE 改成 AND"], a:0, why:"筛分组结果必须用 HAVING，这是 Day 10 的老朋友。"},
+{q:"SELECT * FROM orders WHERE product = 好丽友浪里个浪; 会？", opts:["正常运行","报错：文字没加单引号","查出所有行","删除表"], a:1, why:"文字条件必须用单引号包起来，否则数据库以为它是列名。"},
+{q:"SELECT product FROM orders GROUP BY product ORDER BY COUNT(*) DESC; 想表达？", opts:["按商品分组，按单数从大到小排","随机排序","按商品名排序","语法错误"], a:0, why:"这句没 bug：分组后按 COUNT(*) 从大到小排 = 畅销榜。"}],
+fill:{prompt:"补全修复：把 WHERE 改成筛分组的关键词", parts:["SELECT product, COUNT(*)\nFROM orders\nGROUP BY product\n", " COUNT(*) > 2;"], answers:[["HAVING"]], hint:"筛分组结果用 HAVING。", good:"Debug 能力 = 少加班能力。"}},
+
+{d:29, tag:"毕业", t:"毕业设计：近 30 天 GMV 汇总表",
+body:`<p>毕业设计：亲手跑出“<b>近 30 天 GMV 汇总表</b>”——每个商品的单数和 GMV，按 GMV 从大到小排。</p><p>这就是你每天看的带货战报，原来就是一句 SQL。今天（10-09）往前 30 天，就是从 9-10 开始。</p>`,
+ex:[
+{code:"SELECT product AS 商品,\n       COUNT(*) AS 单数,\n       SUM(amount) AS GMV\nFROM orders\nWHERE sale_date >= '2026-09-10'\nGROUP BY product\nORDER BY GMV DESC;", note:"-- 近 30 天每个商品的单数和 GMV 汇总"}],
+quiz:[
+{q:"这句里的 WHERE 在筛？", opts:["金额","近 30 天的订单","商品","客户"], a:1, why:"sale_date >= '2026-09-10'：以 10-09 为今天，往前 30 天。"},
+{q:"ORDER BY GMV DESC 让？", opts:["GMV 最大的商品排最前","单数最多的排最前","随机排","商品名排序"], a:0, why:"按 GMV 从大到小：谁是 GMV 冠军一目了然。"},
+{q:"如果老板还想看“平均每单多少钱”，SELECT 里加？", opts:["AVG(amount) AS 客单价","SUM(amount)/2","COUNT(amount)","MAX(客单价)"], a:0, why:"AVG(amount) 就是客单价，加一列就行。"}],
+fill:{prompt:"毕业填空：补全这句 GMV 汇总（2 个空）", parts:["SELECT product, COUNT(*) AS 单数, ", "(amount) AS GMV\nFROM orders\n", " product\nORDER BY GMV DESC;"], answers:[["SUM"], ["GROUP BY"]], hint:"求和是 SUM，分组是 GROUP BY。", good:"🎓 这句就是你的毕业作品：带货 GMV 汇总表！"}},
+
+{d:30, tag:"毕业", t:"毕业！你的 SQL 工具箱",
+body:`<p>30 天，你从“SELECT 是啥”走到了“独立写 GMV 汇总表”。记住这张地图：</p><p>查数据 <b>SELECT</b> → 筛 <b>WHERE</b> → 排 <b>ORDER BY</b> → 算数 <b>COUNT/SUM/AVG</b> → 分组 <b>GROUP BY + HAVING</b> → 拼表 <b>JOIN</b> → 贴标签 <b>CASE WHEN</b> → 读懂别人的 SQL。</p><p>下一步：窗口函数、去真实数据库里练手。SQL 是语言，越用越溜——毕业快乐！🎓</p>`,
+ex:[
+{code:"-- 你的工具箱（一句话版）\n-- 查：SELECT * FROM orders;\n-- 筛：WHERE amount > 100;\n-- 排：ORDER BY amount DESC LIMIT 3;\n-- 算：SELECT SUM(amount) FROM orders;\n-- 分：GROUP BY product / HAVING COUNT(*) > 2;\n-- 拼：JOIN customers ON ...;\n-- 标：CASE WHEN ... THEN ... END;", note:"-- 30 天的全部招式，一页纸"}],
+quiz:[
+{q:"30 天里，“把一堆数变成一个数”的叫？", opts:["SELECT","聚合函数（COUNT/SUM/AVG…）","WHERE","JOIN"], a:1, why:"聚合函数：把多行算成一个数。"},
+{q:"想查“每个城市的 GMV”，必须用到？", opts:["JOIN + GROUP BY","只需要 SELECT","只需要 WHERE","CASE WHEN"], a:0, why:"跨表要 JOIN，按城市算要 GROUP BY。"},
+{q:"学完这 30 天，你能做到？", opts:["独立写基础查询、看懂业务报表","开发一个数据库","成为数据科学家","优化数据库性能"], a:0, why:"这就是我们的毕业目标：写基础查询 + 看懂报表。已经达成了 🎓"}],
+fill:{prompt:"最后一练：查每个城市的客户数", parts:["SELECT city, ", "(*)\nFROM customers\nGROUP BY city;"], answers:[["COUNT"]], hint:"计数用 COUNT。", good:"🎓 毕业快乐！SQL 这门“普通话”你已经会说了。"}}
+);
+</script>
+<script>
+"use strict";
+/* ---------- 课程页 ---------- */
+var LETTERS = ["A","B","C","D"];
+function go(d){
+  d = Math.max(1, Math.min(30, d));
+  P.last = d; saveP();
+  renderLesson(d);
+}
+function norm(s){ return String(s).trim().toLowerCase().replace(/\s+/g," ").replace(/\s*;+\s*$/,""); }
+
+function renderLesson(d){
+  updateBar();
+  var L = LESSONS[d-1], st = DS(d);
+  var h = '<button class="back" onclick="renderHome()">← 回课程表</button>';
+  h += '<div class="kicker">第 ' + d + ' 天 / 共 30 天 · ' + esc(L.tag) + '</div>';
+  h += '<div class="lesson-title">' + esc(L.t) + '</div>';
+
+  h += '<div class="card explain"><h3>📖 今天学什么</h3>' + L.body + '</div>';
+
+  h += '<div class="sec-label">示例</div>';
+  L.ex.forEach(function(e){
+    h += '<div class="card"><div class="code">' + hl(e.code) + '</div><div class="note">' + e.note + '</div></div>';
+  });
+
+  h += '<div class="sec-label">测一测（3 道）</div>';
+  L.quiz.forEach(function(q, qi){
+    var picked = st.qa[qi];
+    h += '<div class="card"><h3>第 ' + (qi+1) + ' 题</h3><p style="margin-top:0">' + q.q + '</p>';
+    q.opts.forEach(function(op, oi){
+      var cls = "opt";
+      if(picked !== null && picked !== undefined){
+        if(oi === q.a) cls += " ok";
+        else if(oi === picked) cls += " bad";
+        else cls += " dim";
+      }
+      h += '<button class="' + cls + '" ' + (picked===null||picked===undefined ? 'onclick="answerQuiz('+d+','+qi+','+oi+')"' : '') + '>'
+         + '<span class="k">' + LETTERS[oi] + '</span>' + op + '</button>';
+    });
+    if(picked !== null && picked !== undefined){
+      h += '<div class="why">' + (picked === q.a ? '<b>✅ 答对了！</b>' : '<b style="color:var(--bad)">❌ 再想想。</b>') + q.why + '</div>';
+    }
+    h += '</div>';
+  });
+  var correct = 0, answered = 0;
+  L.quiz.forEach(function(q, qi){ var p = st.qa[qi]; if(p!==null && p!==undefined){ answered++; if(p===q.a) correct++; } });
+  var score = Math.round(correct / L.quiz.length * 100);
+  h += '<div class="score-line">测验得分：' + (answered ? score + " 分（最好 " + st.best + " 分）" : "还没作答") + '</div>';
+
+  /* 填空 */
+  var f = L.fill;
+  h += '<div class="sec-label">练一练（填空）</div>';
+  h += '<div class="card"><h3>✏️ ' + f.prompt + '</h3><div class="code">';
+  var parts = f.parts;
+  for(var pi=0; pi<parts.length; pi++){
+    h += esc(parts[pi]);
+    if(pi < f.answers.length){
+      var val = esc(st.fill[pi] || "");
+      var fc = st.fillChecked ? (st.fillOk ? " right" : " wrong") : "";
+      h += '<input class="fill-in' + fc + '" data-day="' + d + '" data-idx="' + pi + '" value="' + val + '" oninput="fillInput(this)" placeholder="___">';
+    }
+  }
+  h += '</div>';
+  h += '<div class="btn-row"><button class="btn" onclick="checkFill(' + d + ')">检查</button></div>';
+  h += '<div id="fill-fb">' + (st.fillChecked
+      ? (st.fillOk ? '<div class="feedback good">✅ 完全正确！' + f.good + '</div>'
+                   : '<div class="feedback no">❌ 还差一点。' + f.hint + '</div>')
+      : "") + '</div>';
+  h += '</div>';
+
+  if(st.done){
+    h += '<div class="done-banner">🎉 第 ' + d + ' 天已完成，漂亮！</div>';
+  }
+
+  h += '<div class="btn-row">'
+     + (d > 1 ? '<button class="btn ghost" onclick="go(' + (d-1) + ')">← 上一天</button>' : '')
+     + (d < 30 ? '<button class="btn" onclick="go(' + (d+1) + ')">下一天 →</button>'
+               : '<button class="btn" onclick="renderHome()">回课程表</button>')
+     + '</div>';
+
+  document.getElementById("app").innerHTML = h;
+  window.scrollTo(0,0);
+}
+
+function answerQuiz(d, qi, oi){
+  var st = DS(d);
+  st.qa[qi] = oi;
+  var L = LESSONS[d-1], correct = 0;
+  L.quiz.forEach(function(q, i){ if(st.qa[i] === q.a) correct++; });
+  var score = Math.round(correct / L.quiz.length * 100);
+  if(score > st.best) st.best = score;
+  maybeDone(d);
+  saveP();
+  renderLesson(d);
+}
+function fillInput(el){
+  var st = DS(+el.getAttribute("data-day"));
+  st.fill[+el.getAttribute("data-idx")] = el.value;
+  st.fillChecked = false; st.fillOk = false;
+  saveP();
+}
+function checkFill(d){
+  var st = DS(d), f = LESSONS[d-1].fill;
+  var okAll = true;
+  for(var i=0; i<f.answers.length; i++){
+    var v = norm(st.fill[i] || "");
+    var ok = f.answers[i].some(function(a){ return norm(a) === v; });
+    if(!ok) okAll = false;
+  }
+  st.fillChecked = true; st.fillOk = okAll;
+  maybeDone(d);
+  saveP();
+  renderLesson(d);
+}
+function maybeDone(d){
+  var st = DS(d), L = LESSONS[d-1];
+  var quizDone = st.qa.every(function(x){ return x !== null && x !== undefined; });
+  if(quizDone && st.fillChecked && !st.done){ st.done = true; }
+}
+renderHome();
+</script>
+</body>
+</html>
